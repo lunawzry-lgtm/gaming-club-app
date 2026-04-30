@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星耀游戏俱乐部</title>
+    <!-- 引入 Tailwind CSS 运行时脚本 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 运行时脚本 -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- 引入 Babel 用于解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 引入 Lucide 图标库 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-black">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // 模拟 Lucide 图标组件
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const [svg, setSvg] = useState("");
+            useEffect(() => {
+                if (window.lucide) {
+                    const icon = window.lucide.icons[name];
+                    if (icon) {
+                        const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}">${icon.map(i => `<${i[0]} ${Object.entries(i[1]).map(([k,v])=>`${k}="${v}"`).join(' ')} />`).join('')}</svg>`;
+                        setSvg(svgString);
+                    }
+                }
+            }, [name, size, className]);
+            return <span dangerouslySetInnerHTML={{ __html: svg }} />;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('home');
+
+            // 导航组件
+            const TabBar = () => (
+                <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-gray-900/95 backdrop-blur-md border-t border-gray-800 px-6 py-4 pb-8 flex justify-between items-center z-50">
+                    {[
+                        { id: 'home', icon: 'Home', label: '首页' },
+                        { id: 'events', icon: 'Calendar', label: '活动' },
+                        { id: 'community', icon: 'MessageCircle', label: '社区' },
+                        { id: 'profile', icon: 'User', label: '我的' }
+                    ].map(tab => (
+                        <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center gap-1 ${activeTab === tab.id ? 'text-indigo-400' : 'text-gray-500'}`}>
+                            <Icon name={tab.icon} size={24} className={activeTab === tab.id ? "scale-110 transition-transform" : ""} />
+                            <span className="text-[10px] font-medium">{tab.label}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+
+            // 视图切换逻辑
+            return (
+                <div className="flex justify-center bg-black min-h-screen">
+                    <div className="w-full max-w-md bg-gray-950 min-h-screen pb-24 relative shadow-2xl">
+                        {/* 顶部栏 */}
+                        <div className="pt-12 pb-4 px-6 flex justify-between items-center sticky top-0 bg-gray-950/80 backdrop-blur-md z-40 border-b border-gray-900">
+                            <h1 className="text-lg font-bold text-white tracking-tight">
+                                {activeTab === 'home' && "星耀游戏俱乐部"}
+                                {activeTab === 'events' && "活动报名"}
+                                {activeTab === 'community' && "玩家广场"}
+                                {activeTab === 'profile' && "个人中心"}
+                            </h1>
+                            <div className="flex gap-2 bg-gray-900 border border-gray-800 rounded-full px-3 py-1">
+                                <div className="flex gap-0.5 items-center"><div className="w-1 h-1 bg-gray-400 rounded-full"></div><div className="w-1 h-1 bg-gray-400 rounded-full"></div><div className="w-1 h-1 bg-gray-400 rounded-full"></div></div>
+                                <div className="w-px h-3 bg-gray-800 mx-1"></div>
+                                <div className="w-3.5 h-3.5 rounded-full border border-gray-400 flex items-center justify-center"><div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div></div>
+                            </div>
+                        </div>
+
+                        {/* 内容区 */}
+                        <div className="p-4">
+                            {activeTab === 'home' && (
+                                <div className="space-y-6 animate-fadeIn">
+                                    <div className="h-44 bg-gradient-to-br from-indigo-600 to-purple-800 rounded-2xl p-6 flex flex-col justify-end shadow-lg shadow-indigo-900/20">
+                                        <p className="text-xs text-indigo-200 mb-1">正在进行</p>
+                                        <h2 className="text-2xl font-bold text-white">2024 秋季巅峰赛</h2>
+                                        <p className="text-sm text-indigo-100/80">立即报名赢取限定外设奖品</p>
+                                    </div>
+                                    <div className="grid grid-cols-4 gap-4">
+                                        {[ {n:'Gamepad2',l:'找开黑'}, {n:'Trophy',l:'打比赛'}, {n:'Users',l:'聚会'}, {n:'Flame',l:'积分'} ].map((item,i)=>(
+                                            <div key={i} className="flex flex-col items-center gap-2">
+                                                <div className="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center text-indigo-400 border border-gray-800">
+                                                    <Icon name={item.n} size={24} />
+                                                </div>
+                                                <span className="text-xs text-gray-400">{item.l}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="bg-gray-900/50 p-4 rounded-xl border border-gray-800">
+                                        <h3 className="font-bold text-white mb-3">俱乐部公告</h3>
+                                        <div className="text-sm text-gray-400 space-y-2">
+                                            <p>• 本周六二楼桌游室进行定期维护</p>
+                                            <p>• 恭喜成员 @幻影枪神 获得月度 MVP</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'events' && (
+                                <div className="space-y-4">
+                                    {[1, 2, 3].map(i => (
+                                        <div key={i} className="bg-gray-900 rounded-xl p-4 border border-gray-800">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h4 className="font-bold text-white">英雄联盟 5v5 友谊赛</h4>
+                                                <span className="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">进行中</span>
+                                            </div>
+                                            <p className="text-xs text-gray-500 mb-4">时间：周六下午 14:00 | 地点：线上</p>
+                                            <button className="w-full py-2 bg-indigo-600 rounded-lg text-sm font-bold">立即参加</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeTab === 'community' && (
+                                <div className="space-y-4">
+                                    <div className="bg-gray-900 p-4 rounded-xl text-gray-500 text-sm">发布你的第一条动态...</div>
+                                    {[1, 2].map(i => (
+                                        <div key={i} className="bg-gray-900 rounded-xl p-4 space-y-3">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-8 h-8 rounded-full bg-indigo-500"></div>
+                                                <span className="text-sm font-bold text-gray-200">老玩家_{i}</span>
+                                            </div>
+                                            <p className="text-sm text-gray-400">今天在俱乐部线下聚会玩得很开心，下次还来！</p>
+                                            <div className="flex gap-4 text-gray-600">
+                                                <Icon name="Heart" size={16} />
+                                                <Icon name="MessageSquare" size={16} />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeTab === 'profile' && (
+                                <div className="space-y-6">
+                                    <div className="flex items-center gap-4 py-6">
+                                        <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-2xl font-bold">玩</div>
+                                        <div>
+                                            <h3 className="text-lg font-bold text-white">玩家_9527</h3>
+                                            <p className="text-xs text-gray-500">等级: LV.12 高级会员</p>
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                                            <p className="text-xs text-gray-500">我的积分</p>
+                                            <p className="text-xl font-bold text-indigo-400">1,240</p>
+                                        </div>
+                                        <div className="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                                            <p className="text-xs text-gray-500">获胜场次</p>
+                                            <p className="text-xl font-bold text-green-400">42</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <TabBar />
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
